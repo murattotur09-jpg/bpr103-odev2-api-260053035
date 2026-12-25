@@ -14,67 +14,30 @@
 - Yayın Adresi (Ön Yüz): https://murattotur09-jpg.github.io/bpr103-odev2-web-260053035/
 - API Adresi: https://bpr103-odev2-api-260053035.onrender.com
 
-## Yerel Kurulum ve Çalıştırma
+## Özellikler
+
+- **Müşteri Sekmesi:** Sunucudan canlı ürün listesi, Frankfurter API ile eş zamanlı (`Promise.all`) EUR/USD fiyat dönüşümü, API tabanlı kategori/arama/vejetaryen/stok/sıralama filtreleri, `localStorage` destekli sepet (`odev2-sepet`), sipariş oluşturma (`canvas-confetti` kutlaması) ve sipariş durumu takibi.
+- **Yönetim Sekmesi:** İstatistik kartları, ürün ekleme/düzenleme/silme (`POST`/`PUT`/`DELETE`), sipariş durum paneli (`?durum=` filtresi, ileri geçiş butonları ve iptal).
+- **Ekran Durumları:** Tüm API alanlarında yükleniyor, hata, boş sonuç ve başarılı durumları.
+
+## Kullanılan Teknolojiler ve Paketler
+
+- **Ön Yüz:** Vanilla JavaScript, Vite (`base: "./"`, `outDir: "docs"`), HTML5, CSS3.
+- **npm Paketi:** `canvas-confetti` — Sipariş sunucuda başarıyla oluşturulduğunda ekranda kutlama konfetisi gösterir.
+- **Dış API:** Frankfurter API v1 (`https://www.frankfurter.dev/`), kullanılan uç nokta: `https://api.frankfurter.dev/v1/latest?base=TRY&symbols=EUR,USD`.
+
+## Yerel Kurulum ve Derleme
 
 ```bash
 npm install
 npm run dev
+npm run build
 ```
 
-Sunucu varsayılan olarak `http://localhost:3000` adresinde başlar (`process.env.PORT || 3000`).
+`npm run build` komutu GitHub Pages için `docs/` klasörünü üretir.
 
-## API Yolları
+## Bilinen Sınırlar
 
-| Yöntem | Yol | Sorgu / Gövde | Başarılı | Hatalı |
-| :--- | :--- | :--- | :---: | :---: |
-| GET | `/` | — | 200 | — |
-| GET | `/api/urunler` | `?kategori=`, `?ara=`, `?vejetaryen=true`, `?stokta=true`, `?enFazlaFiyat=`, `?sirala=` | 200 | 400 |
-| GET | `/api/urunler/istatistik` | — | 200 | — |
-| GET | `/api/urunler/:id` | — | 200 | 400, 404 |
-| POST | `/api/urunler` | `{ ad, kategori, fiyat, aciklama, vejetaryen, stokta }` | 201 | 400 |
-| PUT | `/api/urunler/:id` | `{ ad, kategori, fiyat, aciklama, vejetaryen, stokta }` | 200 | 400, 404 |
-| DELETE | `/api/urunler/:id` | — | 204 | 400, 404 |
-| GET | `/api/siparisler` | `?durum=hazirlaniyor|hazir|teslim-edildi` | 200 | 400 |
-| GET | `/api/siparisler/:id` | — | 200 | 400, 404 |
-| POST | `/api/siparisler` | `{ masaNo, kalemler: [{ urunId, adet }] }` | 201 | 400 |
-| PUT | `/api/siparisler/:id` | `{ durum }` | 200 | 400, 404 |
-| DELETE | `/api/siparisler/:id` | — | 204 | 400, 404 |
-
-## Örnek `fetch` Kullanımları (Tarayıcı Konsolu)
-
-```js
-// 1. Ürünleri filtreleme ve enFazlaFiyat denemesi
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/urunler?kategori=tatli&enFazlaFiyat=150&sirala=fiyat-artan").then(r => r.json()).then(console.log);
-
-// 2. İstatistikler
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/urunler/istatistik").then(r => r.json()).then(console.log);
-
-// 3. Yeni ürün ekleme (hatalı - 400 denetim hatası)
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/urunler", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ ad: "A", kategori: "tatli", fiyat: "85", aciklama: "", vejetaryen: true, stokta: true })
-}).then(async r => console.log(r.status, await r.json()));
-
-// 4. Bulunamayan ürün (404)
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/urunler/999").then(async r => console.log(r.status, await r.json()));
-
-// 5. Yeni sipariş oluşturma
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/siparisler", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ masaNo: 5, kalemler: [{ urunId: 1, adet: 2 }], toplam: 1 })
-}).then(async r => console.log(r.status, await r.json()));
-
-// 6. Geçersiz durum geçişi (400)
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/siparisler/1", {
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ durum: "teslim-edildi" })
-}).then(async r => console.log(r.status, await r.json()));
-
-// 7. Tanımlanmamış adres (404)
-fetch("https://bpr103-odev2-api-260053035.onrender.com/api/olmayan-yol").then(async r => console.log(r.status, await r.json()));
-```
+Render'ın ücretsiz planında sunucu 15 dakika istek almadığında uyku moduna geçer ve yeniden uyandığında ilk cevap 30–60 saniye sürebilir. Ayrıca ücretsiz planda dosya sistemi kalıcı olmadığı için sunucu uyuyup uyandığında veya yeniden başlatıldığında (`Manual Deploy`) `urunler.json` ve `siparisler.json` dosyalarında çalışma zamanında yapılan değişiklikler sıfırlanır.
 
 *(Ekran görüntülerini `ekran-goruntuleri/` klasörüne ekleyiniz.)*

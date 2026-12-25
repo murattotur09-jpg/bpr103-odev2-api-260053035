@@ -1,15 +1,17 @@
 {
-  "name": "bpr103-odev2-api-260053035",
+  "name": "bpr103-odev2-web-260053035",
   "version": "1.0.0",
-  "description": "Anteiku Kafe Siparis Sistemi REST API",
+  "private": true,
   "type": "module",
-  "main": "server.js",
   "scripts": {
-    "dev": "node --watch server.js",
-    "start": "node server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^5.1.0"
+    "canvas-confetti": "^1.9.3"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
   }
 }
